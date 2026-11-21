@@ -12,7 +12,7 @@ export default function SiteLayout() {
     <div className="site">
       <div className="notice" role="region" aria-label="Important notice">
         <div className="wrap">
-          <span>Dividendii staff will never ask for your PIN, OTP or card details. Our fees are paid only on Paystack's secure page, never to a personal account.</span>
+          <span>Dividendii staff will never ask for your PIN, OTP or card details.</span>
           <span><a href={waLink} target="_blank" rel="noopener noreferrer">WhatsApp us</a></span>
         </div>
       </div>
@@ -37,18 +37,18 @@ export default function SiteLayout() {
           <div className="fgrid">
             <div>
               <Link className="brand" to="/" style={{ color: '#fff' }}><Logo size={30} />Dividendii</Link>
-              <p style={{ marginTop: 14, maxWidth: '22em' }}>Find and recover dividends you are owed on the Nigerian market. Investing is coming next.</p>
+              <p style={{ marginTop: 14, maxWidth: '22em' }}>Find and recover dividends you are owed on the Nigerian market.</p>
               <p style={{ marginTop: 14 }}>{SITE.address}<br /><a href={'tel:' + SITE.phoneTel}>{SITE.phone}</a><br /><a href={'mailto:' + SITE.email}>{SITE.email}</a><br /><span className="muted-on-dark">{SITE.hours}</span></p>
             </div>
-            <div><h4>Dividends</h4><ul><li><a href="/check">Check my dividends</a></li><li><Link to={{ pathname: '/', hash: '#how' }}>How it works</Link></li><li><Link to="/pricing">Pricing</Link></li><li><Link to="/invest">Investing, coming soon</Link></li></ul></div>
+            <div><h4>Dividends</h4><ul><li><a href="/check">Check my dividends</a></li><li><Link to={{ pathname: '/', hash: '#how' }}>How it works</Link></li><li><Link to="/pricing">Pricing</Link></li></ul></div>
             <div><h4>Trust</h4><ul><li><Link to="/safety">Safety</Link></li><li><Link to="/pricing">How we make money</Link></li><li><Link to={{ pathname: '/safety', hash: '#complaints' }}>Complaints</Link></li><li><Link to={{ pathname: '/safety', hash: '#fraud' }}>Report fraud</Link></li></ul></div>
             <div><h4>Learn</h4><ul><li><Link to="/learn">Guides</Link></li><li><Link to={{ pathname: '/learn', hash: '#bond' }}>Bond calculator</Link></li><li><Link to={{ pathname: '/', hash: '#faq' }}>Questions</Link></li></ul></div>
             <div><h4>Legal</h4><ul><li><Link to={{ pathname: '/legal', hash: '#terms' }}>Terms of use</Link></li><li><Link to={{ pathname: '/legal', hash: '#privacy' }}>Privacy notice</Link></li><li><Link to={{ pathname: '/legal', hash: '#risk' }}>Risk disclosure</Link></li><li><Link to={{ pathname: '/legal', hash: '#cookies' }}>Cookies</Link></li><li><Link to={{ pathname: '/legal', hash: '#complaints-policy' }}>Complaints policy</Link></li></ul></div>
           </div>
           <div className="disc">
-            <p><strong>{SITE.legal}</strong>, {SITE.rc}. {SITE.legal} has applied to the Securities and Exchange Commission, Nigeria, to be registered as a digital sub-broker. The application is pending, and we are not yet registered. When investing opens, trades will be placed through a licensed broker.</p>
+            <p><strong>{SITE.legal}</strong>, {SITE.rc}.</p>
             <p>{SITE.brand} does not give investment advice. The value of investments can go down as well as up, and you may get back less than you put in. Read the risk disclosure before investing.</p>
-            <p>Dividend recovery depends on registrar records, and amounts are not guaranteed. If we cannot resolve a complaint, you can take it to the SEC.</p>
+            <p>Dividend recovery depends on registrar records, and amounts are not guaranteed.</p>
             <p>© 2026 {SITE.legal}</p>
           </div>
         </div>

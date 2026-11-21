@@ -26,7 +26,6 @@ export default function Home() {
               <div><strong>All</strong><span>registrars covered. We send your forms for you</span></div>
               <div><strong>₦0</strong><span>to check. Then ₦{SITE.upfront} per company plus VAT, and {fee}% only when paid</span></div>
             </div>
-            <p className="src">Source: <a href={SITE.source} target="_blank" rel="noopener noreferrer">Nairametrics, 16 July 2026: SEC launches nationwide campaign to recover ₦270 billion unclaimed dividends</a>.</p>
           </div>
           <DividendChecker />
         </div>
@@ -52,7 +51,7 @@ export default function Home() {
           <ol className="how">
             <li><h3>Tell us your companies</h3><p>Pick the companies you hold shares in. It takes about ten minutes.</p></li>
             <li><h3>Prove it's you</h3><p>You give your BVN, bank account, photo and signature once. For an estate, we need the letters of administration or probate.</p></li>
-            <li><h3>Pay the start fee</h3><p>₦{SITE.upfront} per company, plus VAT, on Paystack's secure page. We then send your forms to the registrars and give you a first update within 24 hours.</p></li>
+            <li><h3>Pay the start fee</h3><p>₦{SITE.upfront} per company, plus VAT, on the payment gateway's secure page. We then send your forms to the registrars and give you a first update within 24 hours.</p></li>
             <li><h3>Get paid</h3><p>The registrar pays straight into your bank account. You then pay our {fee}% success fee on the money recovered.</p></li>
           </ol>
         </div>
@@ -63,10 +62,8 @@ export default function Home() {
           <div className="sechead"><h2>What it costs, in naira</h2><p>No subscriptions and no hidden charges. Here is how Dividendii makes money, and what the government and the exchange charge on top once investing opens.</p></div>
           <div className="pricing">
             <div className="tablebox"><table className="ptable"><thead><tr><th scope="col">Service</th><th scope="col">What you pay</th><th scope="col">Example</th></tr></thead><tbody>
-              <tr><td>Dividend check and recovery</td><td>₦{SITE.upfront} per company, plus 7.5% VAT (₦{upfrontWithVat()}), paid with Paystack when you send your forms. Then {fee}% of what's recovered, paid by you only once it's in your bank</td><td className="muted">Recover ₦100,000 from one company: you keep ₦{(100000 * (1 - SITE.success / 100) - upfrontWithVat()).toLocaleString('en-NG')}</td></tr>
-              <tr><td>Buying and selling shares (when investing opens)</td><td>{(state.settings.commission * 100).toFixed(2)}% commission plus statutory charges (SEC, NGX, CSCS, stamp duty, VAT)</td><td className="muted">Use the calculator to see every line</td></tr>
-              <tr><td>FGN Savings Bond</td><td>No fee from Dividendii</td><td className="muted">₦100,000 gets the full government rate</td></tr>
-              <tr><td>Deposits and withdrawals (when investing opens)</td><td>Free by bank transfer</td><td className="muted">Withdrawals only to your own account</td></tr>
+              <tr><td>Dividend check and recovery</td><td>₦{SITE.upfront} per company, plus 7.5% VAT (₦{upfrontWithVat()}), paid through our payment gateway when you send your forms. Then {fee}% of what's recovered, paid by you only once it's in your bank</td><td className="muted">Recover ₦100,000 from one company: you keep ₦{(100000 * (1 - SITE.success / 100) - upfrontWithVat()).toLocaleString('en-NG')}</td></tr>
+              <tr><td>Buying and selling shares</td><td>{(state.settings.commission * 100).toFixed(2)}% commission plus statutory charges (SEC, NGX, CSCS, stamp duty, VAT)</td><td className="muted">Use the calculator to see every line</td></tr>
             </tbody></table></div>
             <FeeCalc />
           </div>
@@ -77,7 +74,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sechead"><h2>Where your money and shares actually sit</h2><p>Investing has burned a lot of Nigerians. So here is exactly who holds what, and how to check us without taking our word for it.</p></div>
           <div className="safety">
-            {[['Recovered money goes to you', 'When a registrar pays, the money goes into a bank account in your name. We do not hold it, and we only take our fee on what is paid.'], ['Shares in your own name at CSCS', 'When investing opens, every share you buy will be registered to your Clearing House Number at the Central Securities Clearing System. Dividendii can\'t move them without your instruction.'], ['Where we stand with the SEC', SITE.legal + ' (' + SITE.rc + ') has applied to the Securities and Exchange Commission to be registered as a digital sub-broker. The application is pending, and we are not yet registered. We will say so until we are.'], ['Your data, protected', 'Your BVN and NIN are used only to verify you and match registrar records, never sold. You agree to our privacy notice before we collect anything.'], ['Official channels only', 'Our official lines are WhatsApp and phone ' + SITE.phone + ' and ' + SITE.email + '. If someone calls from another number claiming to be Dividendii, hang up and report it.'], ['Tell us if something looks wrong', 'If something looks wrong or slow, message us on WhatsApp or at ' + SITE.email + '. We reply during ' + SITE.hours + '.']].map(([h, p]) => <div className="safe-item" key={h}><h3>{h}</h3><p>{p}</p></div>)}
+            {[['Recovered money goes to you', 'When a registrar pays, the money goes into a bank account in your name. We do not hold it, and we only take our fee on what is paid.'], ['Shares in your own name at CSCS', 'When investing opens, every share you buy will be registered to your Clearing House Number at the Central Securities Clearing System. Dividendii can\'t move them without your instruction.'], ['Your data, protected', 'Your BVN and NIN are used only to verify you and match registrar records, never sold. You agree to our privacy notice before we collect anything.'], ['Official channels only', 'Our official lines are WhatsApp and phone ' + SITE.phone + ' and ' + SITE.email + '. If someone calls from another number claiming to be Dividendii, hang up and report it.'], ['Tell us if something looks wrong', 'If something looks wrong or slow, message us on WhatsApp or at ' + SITE.email + '. We reply during ' + SITE.hours + '.']].map(([h, p]) => <div className="safe-item" key={h}><h3>{h}</h3><p>{p}</p></div>)}
           </div>
         </div>
       </section>
@@ -108,7 +105,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sechead"><h2>Questions people ask first</h2></div>
           <div className="faq">
-            {[['What does the dividend check cost?', `₦${SITE.upfront} per company, plus VAT, paid on Paystack's secure page when you send your forms. Then ${fee}% of what is actually paid into your bank account, which you pay only after the money arrives. The start fee covers our work and is not a promise that money will be found.`], ['Why do you need my BVN?', 'Registrars match claims against BVN records. We put it on your forms so the shares can be matched to you and the money is paid to an account in your name. It goes only to the registrars you choose.'], ['My dividends are over six years old. Are they gone?', 'No. Dividends unclaimed for six years or more move to the Federal Government\'s Unclaimed Funds Trust Fund, where the government holds them as custodian. They can still be claimed, and we handle that claim too.'], ['Can I claim for my late father or mother?', 'Yes, if you are an administrator or executor of the estate. You\'ll need the death certificate and letters of administration or probate. We tell you exactly what\'s missing before anything is submitted.'], ['Who will hold my shares when investing opens?', 'The Central Securities Clearing System, in your own name, under your CHN. Trades will go through a licensed broker. Dividendii never owns your shares.']].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+            {[['What does the dividend check cost?', `₦${SITE.upfront} per company, plus VAT, paid on the payment gateway's secure page when you send your forms. Then ${fee}% of what is actually paid into your bank account, which you pay only after the money arrives. The start fee covers our work and is not a promise that money will be found.`], ['Why do you need my BVN?', 'Registrars match claims against BVN records. We put it on your forms so the shares can be matched to you and the money is paid to an account in your name. It goes only to the registrars you choose.'], ['My dividends are over six years old. Are they gone?', 'No. Dividends unclaimed for six years or more move to the Federal Government\'s Unclaimed Funds Trust Fund, where the government holds them as custodian. They can still be claimed, and we handle that claim too.'], ['Can I claim for my late father or mother?', 'Yes, if you are an administrator or executor of the estate. You\'ll need the death certificate and letters of administration or probate. We tell you exactly what\'s missing before anything is submitted.'], ['Who will hold my shares when investing opens?', 'The Central Securities Clearing System, in your own name, under your CHN. Trades will go through a licensed broker. Dividendii never owns your shares.']].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </div>
         </div>
       </section>
