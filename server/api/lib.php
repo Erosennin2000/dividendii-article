@@ -138,7 +138,43 @@ function dvd_schema(string $driver): array {
             ip VARCHAR(64) NOT NULL,
             created_at DATETIME NOT NULL
         )$tail",
+        ...dvd_extra_schema($driver),
     ];
+}
+// Requests (dividend check and investing waitlist) and the daily page count. Kept apart so a site that was installed
+// before they existed can add them on first use, see dvd_ensure_extra_tables().
+function dvd_extra_schema(string $driver): array {
+    if ($driver === 'sqlite') { $pk = 'INTEGER PRIMARY KEY AUTOINCREMENT'; $tail = ''; }
+    else { $pk = 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY'; $tail = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'; }
+    return [
+        "CREATE TABLE IF NOT EXISTS dvd_requests (
+            id $pk,
+            kind VARCHAR(12) NOT NULL DEFAULT 'check',
+            full_name VARCHAR(160) NOT NULL,
+            former_name VARCHAR(160) NOT NULL DEFAULT '',
+            company VARCHAR(160) NOT NULL DEFAULT '',
+            phone VARCHAR(32) NOT NULL,
+            email VARCHAR(190) NOT NULL,
+            state VARCHAR(80) NOT NULL DEFAULT '',
+            interest VARCHAR(80) NOT NULL DEFAULT '',
+            consent_at DATETIME NOT NULL,
+            ip_hash VARCHAR(64) NOT NULL DEFAULT '',
+            handled TINYINT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS dvd_hits (
+            day VARCHAR(10) NOT NULL,
+            path VARCHAR(190) NOT NULL,
+            n INT NOT NULL DEFAULT 0,
+            PRIMARY KEY (day, path)
+        )$tail",
+    ];
+}
+function dvd_ensure_extra_tables(PDO $db): void {
+    static $done = false;
+    if ($done) return;
+    foreach (dvd_extra_schema(dvd_is_sqlite() ? 'sqlite' : 'mysql') as $sql) $db->exec($sql);
+    $done = true;
 }
 function dvd_create_tables(PDO $pdo, string $driver): void {
     foreach (dvd_schema($driver) as $sql) {

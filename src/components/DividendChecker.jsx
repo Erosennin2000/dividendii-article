@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { SITE } from '../site.js'
 
 function Guilloche() {
   const ref = useRef(null)
@@ -28,7 +29,9 @@ export default function DividendChecker() {
         <div className="inner">
           <div className="cert-head"><div className="k">Dividend check</div><h2>Is there money in your name?</h2><p>Tell us the companies you hold shares in. We complete each registrar's form, send it for you with your signed permission, and follow up.</p></div>
           <ul className="fine" style={{ margin: '4px 0 16px', paddingLeft: 18, lineHeight: 1.7, textAlign: 'left', fontStyle: 'normal' }}>
-            <li>About ten minutes. ₦150 per company plus VAT to send.</li>
+            <li>About ten minutes. ₦150 + 7.5% VAT per company you list, to send your forms. Then 5% (plus VAT) only when your dividends are paid.</li>
+            <li>A registrar is the company that keeps a company's list of shareholders and pays their dividends. You do not need to know yours: pick the company and we find it. Not sure which companies you own? <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>.</li>
+            <li>No CHN or CSCS number (it is printed on old share certificates)? Leave it blank.</li>
             <li>You will need your BVN, bank account, a photo and your signature.</li>
             <li>We give you a first update within 24 hours.</li>
           </ul>

@@ -1,0 +1,22 @@
+DIVIDENDII MAIN SITE (the "article" repo): 23 November 2026 changes (v1.0)
+
+This zip holds ONLY the files that changed. Do not delete anything in your repo.
+
+PART A: the website (Vercel)
+1. Copy these over the same files in your repo, choosing "Replace":
+     src/site.js, src/components/DividendChecker.jsx,
+     src/pages/site/Home.jsx, Pricing.jsx, Article.jsx, Legal.jsx
+2. Commit and push. Vercel builds by itself.
+
+PART B: the article server (Qserver, cPanel File Manager)
+3. Upload server/api/index.php and server/api/lib.php over the two files with the same names on the server (File Manager, the api folder).
+4. No installer step is needed. The two new tables (requests and visits) create themselves the first time the form or the counter is used.
+5. OPTIONAL: to be emailed for each waitlist or check request, add this line inside the config file (dividendii-config.php), before the closing bracket:
+     'notify_email' => 'you@dividendii.com',
+   Requests are saved and shown in /admin/articles/requests either way.
+
+CHECK AFTER UPLOADING
+ a. On dividendii.com, send yourself a waitlist sign-up. It should say "Thank you". Open /admin/articles/requests: it should be listed.
+ b. Open a few pages, then /admin/articles/visits: the page count should show them.
+
+test/php-api.sh is a self-test for the server code (19 checks). You can ignore it.

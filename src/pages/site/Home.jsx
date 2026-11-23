@@ -5,7 +5,7 @@ import FeeCalc from '../../components/FeeCalc.jsx'
 import Waitlist from './Waitlist.jsx'
 import { useStore } from '../../store/store.jsx'
 import { Pill } from '../../components/ui.jsx'
-import { SITE, upfrontWithVat } from '../../site.js'
+import { SITE, upfrontWithVat, successFeeWithVat } from '../../site.js'
 import { computeFees, naira } from '../../utils.js'
 import { usePageMeta } from '../../lib/pageMeta.js'
 
@@ -24,7 +24,7 @@ export default function Home() {
             <div className="facts">
               <div><strong>₦270bn</strong><span>unclaimed dividends in Nigeria, by the SEC's own estimate</span></div>
               <div><strong>All</strong><span>registrars covered. We send your forms for you</span></div>
-              <div><strong>₦0</strong><span>to check. Then ₦{SITE.upfront} per company plus VAT, and {fee}% only when paid</span></div>
+              <div><strong>₦{SITE.upfront}</strong><span>+ 7.5% VAT per company to send your forms, then {fee}% only when your dividends are paid</span></div>
             </div>
           </div>
           <DividendChecker />
@@ -51,8 +51,8 @@ export default function Home() {
           <ol className="how">
             <li><h3>Tell us your companies</h3><p>Pick the companies you hold shares in. It takes about ten minutes.</p></li>
             <li><h3>Prove it's you</h3><p>You give your BVN, bank account, photo and signature once. For an estate, we need the letters of administration or probate.</p></li>
-            <li><h3>Pay the start fee</h3><p>₦{SITE.upfront} per company, plus VAT, on the payment gateway's secure page. We then send your forms to the registrars and give you a first update within 24 hours.</p></li>
-            <li><h3>Get paid</h3><p>The registrar pays straight into your bank account. You then pay our {fee}% success fee on the money recovered.</p></li>
+            <li><h3>Pay the start fee</h3><p>₦{SITE.upfront} per company you list, plus 7.5% VAT, on the payment gateway's secure page. We then send your forms to the registrars and give you a first update within 24 hours. The start fee is not refunded once your forms have been sent, even if a registrar finds nothing.</p></li>
+            <li><h3>Get paid</h3><p>The registrar pays straight into your bank account. You then pay our {fee}% success fee (plus 7.5% VAT) on the money recovered.</p></li>
           </ol>
         </div>
       </section>
@@ -62,7 +62,7 @@ export default function Home() {
           <div className="sechead"><h2>What it costs, in naira</h2><p>No subscriptions and no hidden charges. Here is how Dividendii makes money, and what the government and the exchange charge on top once investing opens.</p></div>
           <div className="pricing">
             <div className="tablebox"><table className="ptable"><thead><tr><th scope="col">Service</th><th scope="col">What you pay</th><th scope="col">Example</th></tr></thead><tbody>
-              <tr><td>Dividend check and recovery</td><td>₦{SITE.upfront} per company, plus 7.5% VAT (₦{upfrontWithVat()}), paid through our payment gateway when you send your forms. Then {fee}% of what's recovered, paid by you only once it's in your bank</td><td className="muted">Recover ₦100,000 from one company: you keep ₦{(100000 * (1 - SITE.success / 100) - upfrontWithVat()).toLocaleString('en-NG')}</td></tr>
+              <tr><td>Dividend check and recovery</td><td>₦{SITE.upfront} per company you list, plus 7.5% VAT (₦{upfrontWithVat()}), paid through our payment gateway when you send your forms. Then {fee}% of what's recovered, plus 7.5% VAT on that fee, paid by you only once the money is in your bank. The start fee is not refunded once your forms have been sent.</td><td className="muted">Recover ₦100,000 from one company: you pay ₦{upfrontWithVat()} to start and ₦{successFeeWithVat(100000).total.toLocaleString('en-NG')} when you are paid, so you keep ₦{(100000 - upfrontWithVat() - successFeeWithVat(100000).total).toLocaleString('en-NG')}</td></tr>
               <tr><td>Buying and selling shares</td><td>{(state.settings.commission * 100).toFixed(2)}% commission plus statutory charges (SEC, NGX, CSCS, stamp duty, VAT)</td><td className="muted">Use the calculator to see every line</td></tr>
             </tbody></table></div>
             <FeeCalc />

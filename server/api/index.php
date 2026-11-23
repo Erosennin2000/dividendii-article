@@ -17,8 +17,10 @@ try {
 
 // =================== PUBLIC ===================
 function dvd_public_routes(string $method, array $p): never {
-    if ($method !== 'GET') dvd_fail('Method not allowed.', 405);
     $db = dvd_db(); $now = dvd_now();
+    if ($method === 'POST' && ($p[0] ?? '') === 'requests' && count($p) === 1) { dvd_ensure_extra_tables($db); dvd_save_request($db); }
+    if ($method === 'POST' && ($p[0] ?? '') === 'hit' && count($p) === 1) { dvd_ensure_extra_tables($db); dvd_count_hit($db); }
+    if ($method !== 'GET') dvd_fail('Method not allowed.', 405);
     if (($p[0] ?? '') === 'articles' && count($p) === 1) {
         $page = max(1, (int)($_GET['page'] ?? 1)); $per = 12;
         $where = [dvd_public_where()]; $args = [$now];
@@ -117,6 +119,21 @@ function dvd_admin_routes(string $method, array $p): never {
     }
 
     if ($a0 === 'upload' && $method === 'POST') dvd_handle_upload();
+
+    if ($a0 === 'requests' || $a0 === 'stats') {
+        dvd_ensure_extra_tables($db);
+        if ($a0 === 'requests' && !isset($p[1]) && $method === 'GET') {
+            $rows = $db->query('SELECT id, kind, full_name, former_name, company, phone, email, state, interest, handled, created_at FROM dvd_requests ORDER BY id DESC LIMIT 1000')->fetchAll();
+            dvd_json(['data' => array_map(fn($r) => ['id' => (int)$r['id'], 'kind' => $r['kind'], 'full_name' => $r['full_name'], 'former_name' => $r['former_name'], 'company' => $r['company'], 'phone' => $r['phone'], 'email' => $r['email'], 'state' => $r['state'], 'interest' => $r['interest'], 'handled' => (bool)$r['handled'], 'created_at' => dvd_iso($r['created_at'])], $rows)]);
+        }
+        if ($a0 === 'requests' && ($p[2] ?? '') === 'handled' && $method === 'POST') {
+            $b = dvd_body();
+            $st = $db->prepare('UPDATE dvd_requests SET handled = ? WHERE id = ?');
+            $st->execute([empty($b['handled']) ? 0 : 1, (int)$p[1]]);
+            dvd_json(['data' => true]);
+        }
+        if ($a0 === 'stats' && $method === 'GET') dvd_json(['data' => dvd_visit_stats($db)]);
+    }
 
     if ($a0 === 'articles') {
         $id = isset($p[1]) ? (int)$p[1] : 0;
@@ -237,4 +254,73 @@ function dvd_handle_upload(): never {
     if (!$done && !move_uploaded_file($f['tmp_name'], $dest)) dvd_fail('Could not save the image.', 500);
     @chmod($dest, 0644);
     dvd_json(['data' => ['url' => '/uploads/articles/' . gmdate('Y') . '/' . gmdate('m') . '/' . $name]], 201);
+}
+
+
+// =================== REQUESTS AND VISITS ===================
+// A person asks us to check their dividends, or joins the investing waitlist. Saved here; the owner is emailed if config has notify_email.
+function dvd_save_request(PDO $db): never {
+    if (!dvd_origin_ok() || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'cross-site') dvd_fail('Blocked.', 403);
+    $b = dvd_body();
+    if (trim((string)($b['website'] ?? '')) !== '') dvd_json(['data' => true], 201); // the hidden field: only a bot fills it. Pretend it worked.
+    $kind = ($b['kind'] ?? '') === 'invest' ? 'invest' : 'check';
+    $name = dvd_clean_str($b['full_name'] ?? '', 160);
+    $former = dvd_clean_str($b['former_name'] ?? '', 160);
+    $company = dvd_clean_str($b['company'] ?? '', 160);
+    $state = dvd_clean_str($b['state'] ?? '', 80);
+    $interest = dvd_clean_str($b['interest'] ?? '', 80);
+    $email = strtolower(dvd_clean_str($b['email'] ?? '', 190));
+    $phone = preg_replace('/[^0-9+]/', '', (string)($b['phone'] ?? '')) ?? '';
+    $err = [];
+    if ($name === '' || mb_strlen($name) < 3) $err['full_name'] = 'Enter your full name.';
+    if (!preg_match('/^\+?[0-9]{10,15}$/', $phone)) $err['phone'] = 'Enter a phone number with 10 to 15 digits, for example 0803 000 0000.';
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $err['email'] = 'Enter one email address, for example you@example.com.';
+    if (empty($b['consent'])) $err['consent'] = 'Please tick the box to agree to the privacy notice.';
+    if ($err) dvd_fail('Please fix the highlighted fields.', 422, $err);
+    // At most 5 requests an hour from one address (stored only as a hash).
+    $ipHash = hash('sha256', dvd_client_ip() . '|' . dvd_site_url());
+    $cnt = $db->prepare('SELECT COUNT(*) FROM dvd_requests WHERE ip_hash = ? AND created_at > ?');
+    $cnt->execute([$ipHash, gmdate('Y-m-d H:i:s', time() - 3600)]);
+    if ((int)$cnt->fetchColumn() >= 5) dvd_fail('You have sent a few requests already. Please try again in an hour, or message us on WhatsApp.', 429);
+    $now = dvd_now();
+    $db->prepare('INSERT INTO dvd_requests (kind, full_name, former_name, company, phone, email, state, interest, consent_at, ip_hash, handled, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,0,?)')
+       ->execute([$kind, $name, $former, $company, $phone, $email, $state, $interest, $now, $ipHash, $now]);
+    $to = (string)(dvd_config(false)['notify_email'] ?? '');
+    if ($to !== '' && filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        $line = fn($k, $v) => $v !== '' ? $k . ': ' . str_replace(["\r", "\n"], ' ', $v) . "\n" : '';
+        $body = ($kind === 'invest' ? "New investing waitlist sign-up\n\n" : "New dividend check request\n\n") . $line('Name', $name) . $line('Former name', $former) . $line('Company', $company) . $line('Phone', $phone) . $line('Email', $email) . $line('State', $state);
+        @mail($to, $kind === 'invest' ? 'Dividendii: investing waitlist sign-up' : 'Dividendii: dividend check request', $body, 'Content-Type: text/plain; charset=utf-8');
+    }
+    dvd_json(['data' => true], 201);
+}
+
+// One page view: add 1 to today's count for this page. No cookie, no IP, nothing that identifies the visitor.
+function dvd_count_hit(PDO $db): never {
+    $b = dvd_body();
+    $path = (string)($b['path'] ?? '');
+    $path = strtok($path, '?#') ?: '/';
+    if ($path === '' || $path[0] !== '/' || strlen($path) > 190 || !preg_match('#^/[A-Za-z0-9/_.~%-]*$#', $path) || str_starts_with($path, '/admin') || str_starts_with($path, '/api')) dvd_json(['data' => false]);
+    $day = gmdate('Y-m-d');
+    $known = $db->prepare('SELECT 1 FROM dvd_hits WHERE day = ? AND path = ?');
+    $known->execute([$day, $path]);
+    if (!$known->fetchColumn()) {
+        // A cap on how many different pages one day can hold, so nobody can fill the table with made-up addresses.
+        $c = $db->prepare('SELECT COUNT(*) FROM dvd_hits WHERE day = ?'); $c->execute([$day]);
+        if ((int)$c->fetchColumn() >= 400) dvd_json(['data' => false]);
+    }
+    $sql = dvd_is_sqlite()
+        ? 'INSERT INTO dvd_hits (day, path, n) VALUES (?, ?, 1) ON CONFLICT(day, path) DO UPDATE SET n = n + 1'
+        : 'INSERT INTO dvd_hits (day, path, n) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE n = n + 1';
+    $db->prepare($sql)->execute([$day, $path]);
+    dvd_json(['data' => true]);
+}
+
+function dvd_visit_stats(PDO $db): array {
+    $from = gmdate('Y-m-d', time() - 29 * 86400);
+    $st = $db->prepare('SELECT day, SUM(n) AS n FROM dvd_hits WHERE day >= ? GROUP BY day'); $st->execute([$from]);
+    $by = []; foreach ($st->fetchAll() as $r) $by[$r['day']] = (int)$r['n'];
+    $days = [];
+    for ($i = 29; $i >= 0; $i--) { $d = gmdate('Y-m-d', time() - $i * 86400); $days[] = ['day' => $d, 'n' => $by[$d] ?? 0]; }
+    $tp = $db->prepare('SELECT path, SUM(n) AS n FROM dvd_hits WHERE day >= ? GROUP BY path ORDER BY n DESC LIMIT 25'); $tp->execute([$from]);
+    return ['days' => $days, 'top' => array_map(fn($r) => ['path' => $r['path'], 'n' => (int)$r['n']], $tp->fetchAll())];
 }
