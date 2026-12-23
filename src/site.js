@@ -1,6 +1,7 @@
 // Facts shown across the public site. Change them here and every page follows.
 export const SITE = {
   brand: 'Dividendii',
+  community: 'https://community.dividendii.com', // the Members' Room (forum)
   legal: 'Dividendii Limited',
   rc: 'RC 10023264',
   address: '10 Ahmadu Bello Street, Victoria Island, Lagos',

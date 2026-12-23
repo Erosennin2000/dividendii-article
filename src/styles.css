@@ -184,6 +184,9 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .site nav.main a{color:var(--text);font-weight:500;font-size:15px;padding:10px 12px;border-radius:8px}
 .site nav.main a:hover,.site nav.main a.active{background:var(--soft)}
 .site .headcta{display:flex;gap:10px;align-items:center}
+/* Seven menu links: keep each on one line on narrow laptops */
+.site nav.main a{white-space:nowrap}
+@media (min-width:961px) and (max-width:1180px){.site header .wrap{gap:12px}.site nav.main{gap:0}.site nav.main a{font-size:14px;padding:10px 6px}.site .headcta{display:none}}
 .site .signin{color:var(--text);font-weight:500;font-size:15px;padding:10px 12px}
 .site .menubtn{display:none;background:none;border:1.5px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;color:var(--text);font-weight:600;cursor:pointer;margin-left:auto}
 @media (max-width:960px){

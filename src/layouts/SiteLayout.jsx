@@ -25,6 +25,7 @@ export default function SiteLayout() {
             <NavLink to="/pricing" className={({ isActive }) => isActive ? 'active' : ''} onClick={close}>Pricing</NavLink>
             <NavLink to="/safety" className={({ isActive }) => isActive ? 'active' : ''} onClick={close}>Safety</NavLink>
             <NavLink to="/learn" className={({ isActive }) => isActive ? 'active' : ''} onClick={close}>Learn</NavLink>
+            <a href={SITE.community}>Members' Room</a>
             <a href="/check/account">My account</a>
           </nav>
           <div className="headcta"><a className="btn btn-g" href={waLink} target="_blank" rel="noopener noreferrer">Chat with us</a></div>
@@ -42,7 +43,7 @@ export default function SiteLayout() {
             </div>
             <div><h4>Dividends</h4><ul><li><a href="/check">Check my dividends</a></li><li><Link to={{ pathname: '/', hash: '#how' }}>How it works</Link></li><li><Link to="/pricing">Pricing</Link></li></ul></div>
             <div><h4>Trust</h4><ul><li><Link to="/safety">Safety</Link></li><li><Link to="/pricing">How we make money</Link></li><li><Link to={{ pathname: '/safety', hash: '#complaints' }}>Complaints</Link></li><li><Link to={{ pathname: '/safety', hash: '#fraud' }}>Report fraud</Link></li></ul></div>
-            <div><h4>Learn</h4><ul><li><Link to="/learn">Guides</Link></li><li><Link to={{ pathname: '/learn', hash: '#bond' }}>Bond calculator</Link></li><li><Link to={{ pathname: '/', hash: '#faq' }}>Questions</Link></li></ul></div>
+            <div><h4>Learn</h4><ul><li><Link to="/learn">Guides</Link></li><li><Link to={{ pathname: '/learn', hash: '#bond' }}>Bond calculator</Link></li><li><Link to={{ pathname: '/', hash: '#faq' }}>Questions</Link></li><li><a href={SITE.community}>Members' Room</a></li></ul></div>
             <div><h4>Legal</h4><ul><li><Link to={{ pathname: '/legal', hash: '#terms' }}>Terms of use</Link></li><li><Link to={{ pathname: '/legal', hash: '#privacy' }}>Privacy notice</Link></li><li><Link to={{ pathname: '/legal', hash: '#risk' }}>Risk disclosure</Link></li><li><Link to={{ pathname: '/legal', hash: '#cookies' }}>Cookies</Link></li><li><Link to={{ pathname: '/legal', hash: '#complaints-policy' }}>Complaints policy</Link></li></ul></div>
           </div>
           <div className="disc">
